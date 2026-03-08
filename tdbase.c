@@ -6,6 +6,7 @@
 //setting
 #define GRAPH_CACHE_SIZE 25
 #define Depth 10
+#define VertexNum 400
 
 /*
  *Vertex -> VertexRotation -> ScreenPos ----------------> shade
@@ -25,6 +26,16 @@ int checkVertex(int r,int c){
     return 1;
 }
 
+void rotateVertex(float Vertexs[],int VertexIndex,float theta){
+	float x = Vertexs[VertexIndex*3];
+	float y = Vertexs[VertexIndex*3+1];
+	float z = Vertexs[VertexIndex*3+2];	
+	float nx = x*cos(theta)-z*sin(theta);
+	float nz = z*cos(theta)+x*sin(theta);
+	Vertexs[VertexIndex*3] = nx;
+	Vertexs[VertexIndex*3+2] = nz;
+}
+
 //參數式
 void outVertex(float to[],int num,int R,int r){
     //num代表要輸出的數量
@@ -33,9 +44,9 @@ void outVertex(float to[],int num,int R,int r){
     int intput_pos = 0;
     for(float i=0;i<2*PI;i+=step){
 	    for(float j=0;j<2*PI;j+=step){
-		to[intput_pos  ] = (R+cos(j))*cos(i);
-		to[intput_pos+2] = sin(j);
-		to[intput_pos+1] = (R+cos(j))*sin(i);
+		to[intput_pos  ] = (R+r*cos(j))*cos(i);
+		to[intput_pos+2] = r*sin(j);
+		to[intput_pos+1] = (R+r*cos(j))*sin(i);
 		intput_pos+=3;
 		//printf("i%fj%f\n",i,j);
 	    }
@@ -47,7 +58,6 @@ void drawToGraphCache(int graph_cache[GRAPH_CACHE_SIZE][GRAPH_CACHE_SIZE],
                       int vertex_c,
 		      float zbuffer[GRAPH_CACHE_SIZE][GRAPH_CACHE_SIZE]){
     //取得中心座標
-    printf("start");
     int center_r = 1+((GRAPH_CACHE_SIZE-1)/2);
     int center_c = center_r;
     //printf("[STAGE:drawToGraphCache]center in %d\n",center_c);
@@ -85,15 +95,30 @@ void printGraphCache(int graph_cache[GRAPH_CACHE_SIZE][GRAPH_CACHE_SIZE]){
 
 int main(){
     //for(int i=0;i<1000;i++){
-        float vertex[100000];
-        int graph_cache[GRAPH_CACHE_SIZE][GRAPH_CACHE_SIZE];
-	float zbuffer[GRAPH_CACHE_SIZE][GRAPH_CACHE_SIZE];
-	for(int i=0;i<GRAPH_CACHE_SIZE;i++)
-		for(int j=0;j<GRAPH_CACHE_SIZE;j++)
-			zbuffer[i][j] = 1000;
-        outVertex(vertex,625,8,6);
-        drawToGraphCache(graph_cache,vertex,625,zbuffer);
-        printGraphCache(graph_cache);
+        float ShapeVertex[VertexNum*3];
+
+        outVertex(ShapeVertex,VertexNum,8,2);
+	
+	float step = 0.05;
+	while(1)
+	for(float r=0;r<2*PI;r+=step){
+		float newVertexs[VertexNum*3];
+		int graph_cache[GRAPH_CACHE_SIZE][GRAPH_CACHE_SIZE];
+		float zbuffer[GRAPH_CACHE_SIZE][GRAPH_CACHE_SIZE];
+		for(int i=0;i<GRAPH_CACHE_SIZE;i++)
+			for(int j=0;j<GRAPH_CACHE_SIZE;j++){
+				zbuffer[i][j] = 1000;
+				graph_cache[i][j] = 0;
+			}
+		for(int i=0;i<VertexNum*3;i++)
+			newVertexs[i] = ShapeVertex[i];
+		for(int i=0;i<VertexNum;i+=1)
+			 rotateVertex(newVertexs,i,r);
+		drawToGraphCache(graph_cache,newVertexs,VertexNum,zbuffer);
+		system("cls");
+		printGraphCache(graph_cache);
+		printf("graph_cache:%d step:%f\n",graph_cache,step);
+	}
         //printf("Frame:%d\n",i);
         //system("cls");
     //}
