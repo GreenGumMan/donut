@@ -26,6 +26,13 @@ int checkVertex(int r,int c){
     return 1;
 }
 
+void normalize(float* ix,float* iy,float* iz,float* ox,float* oy,float* oz){
+    float ilong = sqrt(ix * ix + iy * iy + iz * iz);
+    *ox = ix / ilong / ilong;
+    *oy = iy / ilong / ilong;
+    *oz = iz / ilong / ilong;
+}
+
 void rotateVertex(float Vertexs[],int VertexIndex,float theta){
 	float x = Vertexs[VertexIndex*3];
 	float y = Vertexs[VertexIndex*3+1];
